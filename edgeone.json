@@ -1,4 +1,8 @@
 {
+  "buildCommand": "node --check 'edge-functions/write/api/[[path]].js'",
+  "installCommand": "node --version",
+  "outputDirectory": ".",
+  "nodeVersion": "22.11.0",
   "headers": [
     {
       "source": "/*",
