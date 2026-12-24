@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>写作台 · INFINITY</title>
+  <link rel="stylesheet" href="/write/style.css">
+  <script src="/write/app.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="icons">
+    <symbol viewBox="0 0 32 20" id="infinity"><path d="M16 10C12 5 10 3 7 3C-1 3 -1 17 7 17C13 17 19 3 25 3C33 3 33 17 25 17C22 17 20 15 16 10Z"/></symbol>
+    <symbol viewBox="0 0 24 24" id="plus"><path d="M5 12H19M12 5V19"/></symbol>
+    <symbol viewBox="0 0 24 24" id="panel"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/></symbol>
+    <symbol viewBox="0 0 24 24" id="arrow"><path d="M4 12H20M14 6L20 12L14 18"/></symbol>
+    <symbol viewBox="0 0 24 24" id="gear"><path d="M4 7H7M11 7H20M4 17H13M17 17H20"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="eye"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol viewBox="0 0 24 24" id="leave"><path d="M11 4H4V20H11M9 12H21M16 7L21 12L16 17"/></symbol>
+    <symbol viewBox="0 0 24 24" id="chain"><path d="M10 8L13 5A4.25 4.25 0 0 1 19 11L16 14M8 10L5 13A4.25 4.25 0 0 0 11 19L14 16M8 16L16 8"/></symbol>
+    <symbol viewBox="0 0 24 24" id="list"><path d="M8 6H21M8 12H21M8 18H21M3 6H4M3 12H4M3 18H4"/></symbol>
+  </svg>
+  <main id="gate">
+    <div class="cover">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0%" y2="100%">
+      <stop stop-color="#102332"/><stop offset=".34" stop-color="#305065"/>
+      <stop offset=".55" stop-color="#8ea7a6"/><stop offset=".68" stop-color="#edd2a3"/>
+      <stop offset="1" stop-color="#336279"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".22" y2="1">
+      <stop stop-color="#ffedbc"/><stop offset="1" stop-color="#ebb966"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe2ac" stop-opacity=".42"/><stop offset="1" stop-color="#f3bb7c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" x2="0%" y2="100%"><stop stop-color="#e2cfac"/><stop offset=".38" stop-color="#87a6a7"/><stop offset="1" stop-color="#334c5e"/></linearGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="sparkle" d="M0 -11Q1 0 7 0Q1 0 0 11Q-1 0 -7 0Q-1 0 0 -11"/>
+    <path id="fir" d="M0 -86L-5 -61L-2 -63L-9 -48L-5 -49L-12 -34L-8 -36L-15 -20L-11 -22L-18 -3L-2 -6L-1 8L1 8L2 -6L18 -3L11 -22L15 -20L8 -36L12 -34L5 -49L9 -48L2 -63L5 -61Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H480V600H0Z"/>
+  <circle fill="url(#glow)" cx="242" cy="312" r="201"/>
+  <defs>
+    <pattern id="stars" patternUnits="userSpaceOnUse" width="177" height="119" patternTransform="rotate(19)">
+      <g fill="#fff8db" opacity=".66">
+        <circle cx="14" cy="22" r="1"/><circle cx="50" cy="46" r=".6"/>
+        <circle cx="114" cy="27" r=".8"/><circle cx="141" cy="104" r="1.2"/>
+        <circle cx="44" cy="82" r=".6"/><circle cx="100" cy="78" r=".7"/>
+        <circle cx="133" cy="58" r=".6"/><circle cx="82" cy="109" r=".8"/>
+        <circle cx="156" cy="86" r=".6"/><circle cx="3" cy="89" r=".8"/>
+      </g>
+    </pattern>
+  </defs>
+  <path fill="url(#stars)" d="M0 0H480V337H0Z"/>
+  <g stroke="#f8d795" fill="none" stroke-width=".75">
+    <circle cx="240" cy="270" r="131" opacity=".58"/>
+    <circle cx="240" cy="270" r="138" opacity=".43" stroke-dasharray="1 5"/>
+    <path d="M240 88V408M200 270H280" opacity=".44"/>
+    <ellipse rx="265" ry="63" cx="240" cy="270" transform="rotate(-32 240 270)" opacity=".72"/>
+    <path d="M140 213Q295 123 517 149" opacity=".36"/>
+  </g>
+  <g fill="#ffe9b6">
+    <use href="#sparkle" x="240" y="109"/>
+    <use href="#sparkle" x="359" y="215"/>
+    <use href="#sparkle" x="91" y="177"/>
+    <circle cx="398" cy="145" r="4"/><circle cx="240" cy="139" r="3"/>
+    <circle cx="109" cy="270" r="4"/>
+  </g>
+  <circle cx="240" cy="270" r="67" fill="url(#sun)"/>
+  <path d="M13 357L185 299L249 322L355 275L482 302V420H0Z" fill="#fff0c7" opacity=".18"/>
+  <path d="M0 307L35 295L55 303L66 302L95 315L127 302L170 313L188 310L209 320L227 322L271 310L279 301L304 304L322 293L339 294L371 283L401 279L448 299L480 301V416H0Z" fill="#839595"/>
+  <path d="M0 267L34 287L53 286L86 305L95 306L142 334L184 338L207 332L226 335L240 341L271 333L282 338L327 322L340 324L400 291L443 288L480 267V413H0Z" fill="#5a7580"/>
+  <path d="M0 283L23 300L64 309L72 321L99 334L127 337L152 350L189 353L218 368L266 362L308 347L338 338L358 339L392 330L423 314L439 313L458 301L480 296V431H0Z" fill="#3d5b69"/>
+  <path d="M0 342L113 364L192 384L310 396L369 374L430 368L480 339V425H0Z" fill="#627e84"/>
+  <path fill="url(#water)" d="M0 403H480V600H0Z"/>
+  <path stroke="#ffe6b2" stroke-width="2" opacity=".8" d="M232 405H251M224 410H240M250 410H256M230 415H266M209 421H253M219 425H262M240 432H255M222 437H249M203 446H258M236 451H272M213 465H242M231 480H254"/>
+  <path d="M0 313L18 323L37 325L70 347L97 351L143 375L181 382L205 393L246 399L270 407L161 409L195 415L0 414ZM480 328L433 344L404 362L365 365L320 389L286 398L270 404L480 408Z" fill="#284555"/>
+  <path d="M0 374L127 409L154 425L195 434L58 439L119 444H0ZM480 365L442 396L353 425L296 437L390 441L350 445L480 449Z" fill="#1b3545"/>
+  <g fill="#102635">
+    <use href="#fir" transform="translate(0 481) scale(1.10)"/>
+    <use href="#fir" transform="translate(8 485) scale(0.68)"/>
+    <use href="#fir" transform="translate(16 489) scale(1.18)"/>
+    <use href="#fir" transform="translate(24 493) scale(0.17)"/>
+    <use href="#fir" transform="translate(32 497) scale(0.91)"/>
+    <use href="#fir" transform="translate(40 502) scale(0.18)"/>
+    <use href="#fir" transform="translate(48 506) scale(0.15)"/>
+    <use href="#fir" transform="translate(56 511) scale(0.32)"/>
+    <use href="#fir" transform="translate(64 515) scale(0.42)"/>
+    <use href="#fir" transform="translate(72 520) scale(0.24)"/>
+    <use href="#fir" transform="translate(80 524) scale(0.36)"/>
+    <use href="#fir" transform="translate(88 528) scale(0.41)"/>
+    <use href="#fir" transform="translate(96 532) scale(0.29)"/>
+    <use href="#fir" transform="translate(104 536) scale(0.30)"/>
+    <use href="#fir" transform="translate(112 539) scale(0.35)"/>
+    <use href="#fir" transform="translate(120 543) scale(0.34)"/>
+    <use href="#fir" transform="translate(128 546) scale(0.28)"/>
+    <use href="#fir" transform="translate(136 548) scale(0.23)"/>
+    <use href="#fir" transform="translate(144 551) scale(0.17)"/>
+    <use href="#fir" transform="translate(152 553) scale(0.20)"/>
+    <use href="#fir" transform="translate(160 555) scale(0.13)"/>
+    <use href="#fir" transform="translate(168 556) scale(0.14)"/>
+    <use href="#fir" transform="translate(176 557) scale(0.13)"/>
+    <use href="#fir" transform="translate(184 558) scale(0.14)"/>
+    <use href="#fir" transform="translate(192 558) scale(0.13)"/>
+    <use href="#fir" transform="translate(200 558) scale(0.13)"/>
+    <use href="#fir" transform="translate(208 558) scale(0.13)"/>
+    <use href="#fir" transform="translate(216 557) scale(0.13)"/>
+    <use href="#fir" transform="translate(224 556) scale(0.13)"/>
+    <use href="#fir" transform="translate(232 554) scale(0.13)"/>
+    <use href="#fir" transform="translate(240 553) scale(0.13)"/>
+    <use href="#fir" transform="translate(248 550) scale(0.13)"/>
+    <use href="#fir" transform="translate(256 548) scale(0.13)"/>
+    <use href="#fir" transform="translate(264 546) scale(0.13)"/>
+    <use href="#fir" transform="translate(272 543) scale(0.13)"/>
+    <use href="#fir" transform="translate(280 540) scale(0.13)"/>
+    <use href="#fir" transform="translate(288 536) scale(0.13)"/>
+    <use href="#fir" transform="translate(296 533) scale(0.13)"/>
+    <use href="#fir" transform="translate(304 529) scale(0.14)"/>
+    <use href="#fir" transform="translate(312 526) scale(0.14)"/>
+    <use href="#fir" transform="translate(320 522) scale(0.13)"/>
+    <use href="#fir" transform="translate(328 518) scale(0.13)"/>
+    <use href="#fir" transform="translate(336 514) scale(0.17)"/>
+    <use href="#fir" transform="translate(344 510) scale(0.17)"/>
+    <use href="#fir" transform="translate(352 506) scale(0.17)"/>
+    <use href="#fir" transform="translate(360 503) scale(0.13)"/>
+    <use href="#fir" transform="translate(368 499) scale(0.15)"/>
+    <use href="#fir" transform="translate(376 495) scale(0.13)"/>
+    <use href="#fir" transform="translate(384 492) scale(0.17)"/>
+    <use href="#fir" transform="translate(392 489) scale(0.47)"/>
+    <use href="#fir" transform="translate(400 486) scale(0.13)"/>
+    <use href="#fir" transform="translate(408 483) scale(0.41)"/>
+    <use href="#fir" transform="translate(416 480) scale(0.16)"/>
+    <use href="#fir" transform="translate(424 478) scale(0.16)"/>
+    <use href="#fir" transform="translate(432 476) scale(0.15)"/>
+    <use href="#fir" transform="translate(440 474) scale(0.29)"/>
+    <use href="#fir" transform="translate(448 472) scale(0.55)"/>
+    <use href="#fir" transform="translate(456 471) scale(0.36)"/>
+    <use href="#fir" transform="translate(464 470) scale(0.95)"/>
+    <use href="#fir" transform="translate(472 469) scale(0.22)"/>
+    <path d="M0 481L10 482L20 487L30 493L40 498L50 504L60 510L70 515L80 520L90 526L100 530L110 535L120 539L130 543L140 546L150 549L160 551L170 553L180 554L190 554L200 554L210 554L220 553L230 551L240 549L250 546L260 543L270 540L280 536L290 532L300 528L310 523L320 518L330 514L340 509L350 504L360 499L370 495L380 490L390 486L400 482L410 479L420 475L430 473L440 470L450 468L460 467L470 466L480 466V600H0Z"/>
+  </g>
+  <path filter="url(#grain)" opacity=".14" d="M0 0H480V600H0Z"/>
+</svg>
+      <div class="brand"><svg><use href="#infinity"/></svg>INFINITY</div>
+      <span>LVJF.SPACE</span>
+    </div>
+    <section>
+      <div class="eyebrow">INFINITY’S BLOG</div>
+      <h1 id="heading">博客写作台</h1>
+      <form id="login" method="post" hidden>
+        <label>用户名<input id="user" name="user" required autocomplete="username" maxlength="32"></label>
+        <label>密码<span class="password"><input id="password" required type="password" autocomplete="current-password" maxlength="128"><button id="show" type="button" aria-label="显示密码" aria-pressed="false"><svg><use href="#eye"/></svg></button></span></label>
+        <button class="primary" type="submit"><span id="action">登录</span><svg><use href="#arrow"/></svg></button>
+      </form>
+      <p role="alert" id="gateMessage"></p>
+      <a class="back" href="https://lvjf.space/blog/" target="_blank" rel="noopener noreferrer">← 返回博客</a>
+    </section>
+  </main>
+  <main id="studio" hidden>
+    <button id="shade" aria-label="收起文稿列表"></button>
+    <aside>
+      <div class="brand"><svg><use href="#infinity"/></svg>INFINITY</div>
+      <button id="newDraft" class="outline"><svg><use href="#plus"/></svg>新建文稿</button>
+      <h2>我的文稿 <span id="total"></span><button id="refresh">刷新列表</button></h2>
+      <nav aria-label="我的文稿" id="drafts"></nav>
+      <small>跨设备同步最多需要 60 秒。</small>
+      <a class="back" href="https://lvjf.space/blog/" target="_blank" rel="noopener noreferrer">← 返回博客</a>
+      <footer><strong id="account"></strong><button id="logout"><svg><use href="#leave"/></svg>退出</button></footer>
+    </aside>
+    <section id="desk">
+      <header>
+        <button id="toggle" title="文稿列表" aria-label="文稿列表"><svg><use href="#panel"/></svg></button>
+        <span id="status" role="status"></span>
+        <button id="settings"><svg><use href="#gear"/></svg>文章设置</button>
+        <button id="save" class="outline" title="Ctrl + S">保存草稿</button>
+        <button id="write" class="primary">发布文章</button>
+      </header>
+      <div id="notice" role="alert" hidden><span></span><button id="fork" hidden>另存为新稿</button><button id="dismiss" aria-label="关闭提示">×</button></div>
+      <div id="job" role="status" hidden>
+        <span id="progress"></span>
+        <a id="articleLink" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+      <div class="paper">
+        <input type="text" id="title" autocomplete="off" aria-label="文章标题" placeholder="输入文章标题" maxlength="160">
+        <div class="tools">
+          <div id="format">
+            <button data-wrap="## " title="二级标题" aria-label="二级标题">H₂</button>
+            <button data-wrap="**" title="粗体" aria-label="粗体"><b>B</b></button>
+            <button data-wrap="*" title="斜体" aria-label="斜体"><i>I</i></button>
+            <button data-wrap="> " title="引用" aria-label="引用">❞</button>
+            <button data-wrap="- " title="列表" aria-label="列表"><svg><use href="#list"/></svg></button>
+            <button data-wrap="code" title="代码块" aria-label="代码块">&lt;/&gt;</button>
+            <button data-wrap="link" title="链接" aria-label="链接"><svg><use href="#chain"/></svg></button>
+          </div>
+          <button id="view" aria-pressed="false"><svg><use href="#eye"/></svg><span>预览</span></button>
+        </div>
+        <textarea id="body" placeholder="从这里开始写，支持 Markdown…" aria-label="Markdown 正文" maxlength="100000" autocomplete="off"></textarea>
+        <article id="preview" aria-label="预览" hidden></article>
+        <footer><span id="count"></span><span id="link"></span></footer>
+      </div>
+    </section>
+    <dialog id="meta" aria-labelledby="options">
+      <h2 id="options">文章设置</h2>
+      <label>摘要<textarea id="description" maxlength="500" rows="4" placeholder="用几句话介绍这篇文章"></textarea></label>
+      <label>分类<input id="categories" placeholder="最多 5 个，用逗号分隔"></label>
+      <label>标签<input id="tags" placeholder="最多 15 个，用逗号分隔"></label>
+      <small>每项限 32 字，可使用中英文、数字、空格、短横线、下划线和加号。</small>
+      <button id="done" class="primary">完成</button>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="prompt">
+      <h2 id="prompt">确认发布文章？</h2>
+      <p id="subject"></p>
+      <p>确认后将先保存这版文稿，再自动构建博客、推送到 GitHub 部署仓库，由 EdgeOne 更新公开网站。仅保存草稿不会发布。</p>
+      <footer><button id="cancel">取消</button><button id="confirmWrite" class="primary">确认发布</button></footer>
+    </dialog>
+  </main>
+</body>
+</html>
