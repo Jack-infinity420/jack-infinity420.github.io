@@ -123,6 +123,18 @@ dialog p { font-size: 14px; margin: 16px 0; color: var(--muted); overflow-wrap: 
 #subject { font-weight: 600; font-size: 17px; color: var(--ink) }
 dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
 #done { display: flex; margin: 22px 0 0 auto; padding-inline: 24px }
+#historyDialog { width: min(92vw, 720px) }
+#revision {
+  font: inherit; color: var(--ink); background: white; width: 100%;
+  padding: 10px; margin: 14px 0; border: 1px solid #cfd6d9; border-radius: 8px;
+}
+#snapshot {
+  background: var(--paper); padding: 18px; border-radius: 8px;
+  height: min(42dvh, 410px); overflow: auto; overflow-wrap: anywhere;
+}
+#snapshotTitle { margin: 0; font: bold 21px/1.5 var(--serif) }
+#snapshotMeta { white-space: pre-line; font-size: 13px }
+#snapshotBody { white-space: pre-wrap; font: 15px/1.8 system-ui, sans-serif; margin: 0 }
 @media (max-width: 880px) {
   aside { position: absolute; inset: 0 auto 0 0; z-index: 2 }
   #studio:not(.closed) #shade { display: block; position: absolute; inset: 0; width: 100%; background: #0e233744; z-index: 1; border-radius: 0 }
@@ -141,7 +153,10 @@ dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
   #login .primary { margin-top: 22px }
   header { gap: 4px; padding: 10px 8px; flex-wrap: wrap }
   header button, #toggle { padding: 8px 7px; font-size: 13px }
-  #settings svg, #view svg { display: none }
+  #settings svg, #view svg, #versions span { display: none }
+  #historyDialog { padding: 18px }
+  #revision { font-size: 16px }
+  #snapshot { padding: 12px }
   #status { flex-basis: 100%; order: 5; padding-left: 8px; font-size: 12px }
   #toggle { margin-right: auto }
   #notice { padding-inline: 12px; font-size: 13px }
@@ -152,6 +167,10 @@ dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
   #view { padding-inline: 6px }
   #body, #preview { padding: 14px 0; font-size: 16px }
   .paper footer { font-size: 11px; padding: 9px 0 }
+}
+@media (max-width: 350px) {
+  header button, #toggle { padding-inline: 4px }
+  #notice { flex-wrap: wrap }
 }
 @media (max-height: 480px) {
   #title { margin: 4px 0; font-size: 22px }
