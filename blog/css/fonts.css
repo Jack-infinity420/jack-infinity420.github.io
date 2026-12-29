@@ -1,7 +1,4 @@
-/* ==========================================
-   自托管字体 - 不依赖 Google Fonts CDN
-   面向中国大陆读者，100% 可用
-   ========================================== */
+/* 优先匹配设备已安装的字体。站点不再向不存在的 /blog/fonts/ 发请求。 */
 
 /* Playfair Display - 卷首语/标题 */
 @font-face {
@@ -9,7 +6,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/blog/fonts/playfair-display-latin-400-normal.woff2') format('woff2');
+  src: local('Playfair Display'), local('Georgia');
 }
 
 @font-face {
@@ -17,7 +14,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/blog/fonts/playfair-display-latin-400-italic.woff2') format('woff2');
+  src: local('Playfair Display Italic'), local('Georgia Italic');
 }
 
 @font-face {
@@ -25,7 +22,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/blog/fonts/playfair-display-latin-700-normal.woff2') format('woff2');
+  src: local('Playfair Display Bold'), local('Georgia Bold');
 }
 
 @font-face {
@@ -33,7 +30,7 @@
   font-style: italic;
   font-weight: 700;
   font-display: swap;
-  src: url('/blog/fonts/playfair-display-latin-700-italic.woff2') format('woff2');
+  src: local('Playfair Display Bold Italic'), local('Georgia Bold Italic');
 }
 
 /* EB Garamond - 日期/元信息/署名 */
@@ -42,7 +39,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/blog/fonts/eb-garamond-latin-400-normal.woff2') format('woff2');
+  src: local('EB Garamond'), local('Georgia');
 }
 
 @font-face {
@@ -50,7 +47,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/blog/fonts/eb-garamond-latin-400-italic.woff2') format('woff2');
+  src: local('EB Garamond Italic'), local('Georgia Italic');
 }
 
 @font-face {
@@ -58,7 +55,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/blog/fonts/eb-garamond-latin-700-normal.woff2') format('woff2');
+  src: local('EB Garamond Bold'), local('Georgia Bold');
 }
 
 @font-face {
@@ -66,5 +63,5 @@
   font-style: italic;
   font-weight: 700;
   font-display: swap;
-  src: url('/blog/fonts/eb-garamond-latin-700-italic.woff2') format('woff2');
+  src: local('EB Garamond Bold Italic'), local('Georgia Bold Italic');
 }

@@ -14,6 +14,9 @@
 (function () {
   'use strict';
 
+  if (window.__infinityTodayBound) return;
+  window.__infinityTodayBound = true;
+
   const STORAGE_KEY = 'busuanzi_today_tracker';
   const API_URL = 'https://busuanzi.ibruce.info/busuanzi?jsonpCallback=BusuanziCallback';
 
@@ -126,18 +129,13 @@
   /**
    * 更新显示数值
    */
+  var lastCounts;
   function updateDisplay(todayUv, todayPv) {
+    lastCounts = [todayUv, todayPv];
     var uvEl = document.getElementById('busuanzi-today-uv');
     var pvEl = document.getElementById('busuanzi-today-pv');
     if (uvEl) uvEl.textContent = todayUv;
     if (pvEl) pvEl.textContent = todayPv;
-  }
-
-  function showError() {
-    var uvEl = document.getElementById('busuanzi-today-uv');
-    var pvEl = document.getElementById('busuanzi-today-pv');
-    if (uvEl) uvEl.textContent = '--';
-    if (pvEl) pvEl.textContent = '--';
   }
 
   /**
@@ -150,7 +148,7 @@
       var data = await fetchBusuanziData();
     } catch (e) {
       console.warn('Busuanzi today tracker: API 请求失败', e.message);
-      showError();
+      updateDisplay('--', '--');
       return;
     }
 
@@ -182,13 +180,10 @@
     updateDisplay(todayUv, todayPv);
   }
 
-  // 在 DOM ready 后执行
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', main);
-  } else {
-    main();
-  }
-
-  // PJAX 支持：Butterfly 使用 pjax，切换页面后需要重新执行
-  document.addEventListener('pjax:complete', main);
+  // 软导航只恢复展示，避免重复请求计数接口。
+  main();
+  document.addEventListener('astro:after-swap', function () {
+    injectTodayRows();
+    if (lastCounts) updateDisplay(lastCounts[0], lastCounts[1]);
+  });
 })();

@@ -108,13 +108,17 @@ header { display: flex; gap: 8px; padding: 16px 24px; border-bottom: 1px solid v
 .paper footer { flex-wrap: wrap; font-size: 12px }
 #link { color: var(--gold) }
 #preview > :first-child { margin-top: 0 }
+#preview img { display: block; max-width: 100%; height: auto; margin: 1em auto; border-radius: 6px }
 #preview p { margin-bottom: 1em }
 #preview h2 { margin-block: 1em .5em }
 #preview pre, #preview code { background: #f2f4f6; font-size: .92em; border-radius: 5px; padding: .18em .35em }
 #preview pre { padding: 1em; overflow-x: auto }
 #preview blockquote { border-left: 3px solid var(--gold); color: var(--muted); padding-left: 1em; margin-inline: 0 }
-#preview table { border-collapse: collapse }
-#preview td, #preview th { border: 1px solid var(--line); padding: 4px 10px }
+#preview .table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1em }
+#preview .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+#preview table { border-collapse: collapse; min-width: 100% }
+#preview td, #preview th { border: 1px solid var(--line); padding: 6px 12px; min-width: 6em; text-align: left }
+#preview th { background: #f2f4f6 }
 .reference { color: var(--accent); text-decoration: underline; text-decoration-color: #adc4cb }
 dialog { padding: 28px; width: min(92vw, 460px); border: 0; border-radius: 14px; box-shadow: 0 18px 66px #10263528; color: var(--ink); max-height: 94dvh }
 dialog::backdrop { background: #0e233744 }
@@ -163,7 +167,7 @@ dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
   .paper { padding: 0 16px }
   #title { margin: 16px 0 }
   #format { gap: 0 }
-  #format button { width: min(9vw, 36px) }
+  #format button { width: clamp(28px, calc((100vw - 82px) / 8), 36px) }
   #view { padding-inline: 6px }
   #body, #preview { padding: 14px 0; font-size: 16px }
   .paper footer { font-size: 11px; padding: 9px 0 }

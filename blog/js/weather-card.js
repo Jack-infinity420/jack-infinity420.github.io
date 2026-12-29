@@ -6,7 +6,8 @@
 (function () {
   'use strict';
 
-  var MOBILE_BREAKPOINT = 900;
+  if (window.WeatherCard) return;
+  var MOBILE_BREAKPOINT = 1024;
 
   function getTimePeriod() {
     var h = new Date().getHours();
@@ -22,7 +23,7 @@
   }
 
   function isMobile() {
-    return window.innerWidth < MOBILE_BREAKPOINT;
+    return window.innerWidth <= MOBILE_BREAKPOINT;
   }
 
   function render(data) {

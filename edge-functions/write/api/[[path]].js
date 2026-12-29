@@ -23,6 +23,15 @@ var writerApi = (() => {
     default: () => onRequest
   });
 
+  // writer/images.mjs
+  var maxImageBytes = 45e4;
+  var imageId = /^[0-9a-f]{64}$/;
+  function validImageData(value) {
+    if (typeof value !== "string" || value.length < 32 || value.length > maxImageBytes * 4 / 3 || value.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
+    const head = atob(value.slice(0, 24));
+    return head.startsWith("RIFF") && head.slice(8, 15) === "WEBPVP8";
+  }
+
   // writer/edge-auth.mjs
   var utf8 = new TextEncoder();
   async function digest(value) {
@@ -42,7 +51,7 @@ var writerApi = (() => {
         client: await digest("lvjf-login-v1:" + (request.eo?.clientIp || "unknown"))
       };
     }
-    if (route === "pull" || route === "report") {
+    if (route === "pull" || route === "report" || route === "pull-image") {
       const key = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get("authorization") || "")?.[1];
       if (!key) deny();
       return { token: await digest("lvjf-worker-v1:" + key) };
@@ -57,7 +66,8 @@ var writerApi = (() => {
   var endpoint = "https://obdyhomyrznptjtywmgt.supabase.co/rest/v1/rpc/lvjf_writer";
   var publishable = "sb_publishable_Slda6z_GtdCCJ-HR2MVeEw_pVQkexBD";
   async function rpc(arg) {
-    const response = await fetch(endpoint, {
+    const image = ["upload", "image", "pull-image"].includes(arg.op);
+    const response = await fetch(image ? endpoint + "_image" : endpoint, {
       method: "POST",
       redirect: "error",
       cache: "no-store",
@@ -119,8 +129,8 @@ var writerApi = (() => {
     check(url.origin === origin && url.pathname.startsWith(prefix) && !url.search, "\u65E0\u6548\u7684\u7AD9\u70B9\u5730\u5740\u3002", 403);
     const route = url.pathname.slice(prefix.length);
     const method = request.method;
-    const worker = route === "pull" || route === "report";
-    const isPost = ["login", "logout", "write", "pull", "report"].includes(route) || route === "drafts" && method === "POST";
+    const worker = ["pull", "report", "pull-image"].includes(route);
+    const isPost = worker || ["login", "logout", "write", "upload", "image"].includes(route) || route === "drafts" && method === "POST";
     check(method === (isPost ? "POST" : "GET"), "\u8BF7\u6C42\u65B9\u6CD5\u4E0D\u652F\u6301\u3002", 405);
     if (!worker) {
       check(!h.get("sec-fetch-site") || h.get("sec-fetch-site") === "same-origin", "\u8BF7\u6C42\u6765\u6E90\u65E0\u6548\u3002", 403);
@@ -129,7 +139,7 @@ var writerApi = (() => {
     let body;
     if (isPost) {
       check(/^application\/json(?:;\s*charset=utf-8)?$/i.test(h.get("content-type") || ""), "\u9700\u8981 JSON\u3002", 415);
-      const limit = route === "drafts" ? 64e4 : 4096;
+      const limit = ["drafts", "upload"].includes(route) ? 64e4 : 4096;
       check(Number(h.get("content-length") || 0) <= limit, "\u8BF7\u6C42\u5185\u5BB9\u8FC7\u957F\u3002", 413);
       const raw = await request.text();
       check(raw.length <= limit, "\u8BF7\u6C42\u5185\u5BB9\u8FC7\u957F\u3002", 413);
@@ -144,6 +154,18 @@ var writerApi = (() => {
     const isId = (id) => typeof id === "string" && idPattern.test(id);
     if (["salt", "login", "session", "logout", "pull"].includes(route)) {
       arg.op = route;
+    } else if (route === "upload") {
+      check(validImageData(body.data), "\u56FE\u7247\u683C\u5F0F\u6216\u5927\u5C0F\u4E0D\u7B26\u5408\u8981\u6C42\u3002");
+      arg.op = route;
+      arg.data = body.data;
+    } else if (route === "image" || route === "pull-image") {
+      check(typeof body.image === "string" && imageId.test(body.image), "\u65E0\u6548\u56FE\u7247\u3002");
+      arg.op = route;
+      arg.image = body.image;
+      if (route === "pull-image") {
+        check(isId(body.id), "\u65E0\u6548\u4EFB\u52A1\u3002");
+        arg.id = body.id;
+      }
     } else if (route === "report") {
       check(isId(body.id) && ["building", "pushing", "deployed", "failed"].includes(body.status), "\u65E0\u6548\u4EFB\u52A1\u3002");
       check(body.slug == null || typeof body.slug === "string" && /^[0-9a-f]{1,8}$/.test(body.slug), "\u65E0\u6548\u6587\u7AE0\u94FE\u63A5\u3002");
@@ -176,7 +198,7 @@ var writerApi = (() => {
     const messages = {
       400: "\u6587\u7A3F\u6216\u53D1\u5E03\u4FE1\u606F\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u6838\u5BF9\u6807\u9898\u548C\u6B63\u6587\u3002",
       401: route === "login" ? "\u7528\u6237\u540D\u6216\u5BC6\u7801\u9519\u8BEF\u3002" : "\u8BF7\u91CD\u65B0\u767B\u5F55\uFF0C\u7EE7\u7EED\u5199\u4F5C\u3002",
-      404: "\u627E\u4E0D\u5230\u8FD9\u4EFD\u6587\u7A3F\u3001\u7248\u672C\u6216\u53D1\u5E03\u4EFB\u52A1\u3002",
+      404: ["image", "pull-image"].includes(route) ? "\u56FE\u7247\u4E0D\u5B58\u5728\u6216\u4E0D\u53EF\u8BBF\u95EE\u3002" : "\u627E\u4E0D\u5230\u8FD9\u4EFD\u6587\u7A3F\u3001\u7248\u672C\u6216\u53D1\u5E03\u4EFB\u52A1\u3002",
       409: result.reason === "pending" ? "\u4E0A\u4E00\u7248\u672C\u6B63\u5728\u53D1\u5E03\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002" : "\u6587\u7A3F\u5DF2\u6709\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u6216\u53E6\u5B58\u4E3A\u65B0\u7A3F\u3002",
       429: "\u5C1D\u8BD5\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002"
     };

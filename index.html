@@ -105,27 +105,62 @@
     line-height:1.65;
   }
 
+  #s0 .copy { transform:translateY(-22vh); }
+  #gate {
+    position:relative; z-index:5; min-height:30vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; padding:clamp(28px,7vh,80px) 44px;
+  }
+  #explore-btn, #skip-link {
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+    border:1px solid rgba(190,215,255,0.42); border-radius:32px; text-decoration:none;
+    color:#edf5ff; background:rgba(8,16,30,0.56); backdrop-filter:blur(8px);
+  }
+  #skip-link {
+    position:fixed; right:16px; top:max(12px,env(safe-area-inset-top)); z-index:10;
+    padding:0 16px; font-size:13px; letter-spacing:0.09em;
+  }
+  #skip-link[hidden], #scroll-hint[hidden] { display:none; }
+  #explore-btn {
+    padding:14px 36px; letter-spacing:0.15em; font-size:clamp(15px,1.6vw,18px);
+    opacity:0; transform:translateY(14px); transition:opacity .4s, transform .4s;
+  }
   #explore-btn.visible { opacity:1; transform:translateY(0); }
-  #explore-btn:hover { border-color:rgba(190,215,255,0.55); color:#fff; background:rgba(255,255,255,0.04); box-shadow:0 0 36px rgba(110,160,240,0.18),0 0 80px rgba(80,130,220,0.08); }
-
-  #skip-link { position:fixed; bottom:20px; right:20px; z-index:10; font-size:11px; letter-spacing:0.12em; color:rgba(160,190,230,0.45); text-decoration:none; pointer-events:auto; transition:color 0.35s, opacity 0.5s; font-family:'Noto Serif SC',serif; }
-  #skip-link:hover { color:rgba(210,225,255,0.7); }
-
-  #cookie-banner { position:fixed; bottom:60px; left:50%; transform:translateX(-50%); z-index:20; background:rgba(8,8,20,0.85); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:12px 20px; font-size:11px; color:rgba(200,215,245,0.6); letter-spacing:0.5px; display:none; pointer-events:auto; text-align:center; backdrop-filter:blur(12px); font-family:'Noto Serif SC',serif; }
-  #cookie-banner button { margin-left:10px; padding:4px 14px; border:1px solid rgba(255,255,255,0.15); border-radius:14px; background:rgba(255,255,255,0.03); color:rgba(200,215,245,0.7); cursor:pointer; font-size:10px; letter-spacing:0.8px; font-family:inherit; }
-  #cookie-banner button:hover { border-color:rgba(255,255,255,0.3); color:#fff; }
+  #explore-btn:not(.visible), #explore-btn:not(.visible) + #cookie-banner {
+    visibility:hidden; pointer-events:none;
+  }
+  #explore-btn:hover, #skip-link:hover {
+    border-color:#c3dcff; color:white; box-shadow:0 0 36px rgba(110,160,240,0.2);
+  }
+  #cookie-accept {
+    min-height:44px; font:inherit; font-size:13px; letter-spacing:0.06em;
+    background:none; border:none; color:#c0d5f1; cursor:pointer; text-shadow:0 1px 6px #000;
+  }
+  #cookie-accept:hover { color:white; text-decoration:underline; text-underline-offset:5px; }
+  :focus-visible { outline:2px solid #c6e2ff; outline-offset:3px; }
 
   #nav-rail {
-    position:fixed; right:14px; top:50%; transform:translateY(-50%);
-    z-index:8; display:flex; flex-direction:column; align-items:center; gap:7px;
+    position:fixed; right:4px; top:50%; transform:translateY(-50%);
+    z-index:8; display:flex; flex-direction:column;
   }
   .n-dot {
-    width:6px; height:6px; border-radius:50%;
-    background:rgba(255,255,255,0.07);
-    transition:all 0.4s; cursor:pointer; pointer-events:auto;
+    display:grid; place-items:center; position:relative; width:44px; height:44px;
+    border:none; border-radius:50%; background:none; cursor:pointer;
   }
-  .n-dot.on { background:rgba(170,210,255,0.5); box-shadow:0 0 12px rgba(90,140,255,0.35); }
-  .n-tick { width:1px; height:16px; background:rgba(255,255,255,0.04); }
+  .n-dot::before {
+    content:''; width:7px; height:7px; border-radius:50%;
+    background:rgba(215,231,255,0.54); box-shadow:0 0 4px #000;
+    transition:background .4s, transform .4s;
+  }
+  .n-dot:not(:last-child)::after {
+    content:''; position:absolute; top:75%; height:50%; width:1px; background:rgba(217,230,255,.22);
+  }
+  .n-dot.on::before, .n-dot:hover::before {
+    background:#e2f1ff; box-shadow:0 0 12px #66a8ff; transform:scale(1.5);
+  }
+  @media (max-height:360px) {
+    #skip-link { right:56px; }
+    .n-dot { height:clamp(28px,17vh,44px); }
+  }
 
   #scroll-hint {
     position:fixed; bottom:34px; left:50%; transform:translateX(-50%);
@@ -161,16 +196,22 @@
       transition: none !important;
     }
     #scroll-hint { animation: none; opacity: 0.85; }
+    #explore-btn, .n-dot::before { transition:none; }
   }
 </style>
 </head>
 <body>
 
 <script>
-(function(){var s=localStorage.getItem('infinity_intro_seen');if(s==='1'&&!window.location.search.includes('replay=1')){window.location.replace('/blog/');}})();
+try {
+  if (localStorage.getItem('infinity_intro_seen') === '1' && new URLSearchParams(location.search).get('replay') !== '1') {
+    location.replace('/blog/');
+  }
+} catch { /* 浏览器禁止存储时，保留本次开场。 */ }
 </script>
 
 <noscript>
+  <style>#bg-canvas, #vignette, #nav-rail, #skip-link, #scroll-hint, .section, #s4, #gate { display:none; }</style>
   <div style="color:#fff;text-align:center;padding:clamp(40px,10vh,100px) 24px;font-family:system-ui,'Noto Serif SC',serif;background:#020210;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center">
     <p style="font-size:18px;letter-spacing:0.1em;margin-bottom:16px">此页面需要 JavaScript 以渲染 3D 星球。</p>
     <a href="/blog/" style="display:inline-block;padding:12px 32px;border:1px solid rgba(170,200,240,0.35);border-radius:24px;color:rgba(200,220,255,0.8);text-decoration:none;letter-spacing:0.2em;font-size:14px">进入博客</a>
@@ -179,23 +220,22 @@
 
 <canvas id="bg-canvas"></canvas>
 <div id="vignette"></div>
-<a id="skip-link" href="/blog/">SKIP →</a>
+<a id="skip-link" href="/blog/">跳过开场 →</a>
 
-<div id="nav-rail">
-  <div class="n-dot on" data-idx="0"></div><div class="n-tick"></div>
-  <div class="n-dot" data-idx="1"></div><div class="n-tick"></div>
-  <div class="n-dot" data-idx="2"></div><div class="n-tick"></div>
-  <div class="n-dot" data-idx="3"></div><div class="n-tick"></div>
-  <div class="n-dot" data-idx="4"></div>
-</div>
-<div id="scroll-hint">向下探索</div>
-<div id="cookie-banner">你已体验过这段旅程 · <button id="cookie-accept">直达博客</button></div>
+<nav id="nav-rail" aria-label="开场章节">
+  <button type="button" class="n-dot on" aria-current="step" aria-label="序章" aria-controls="s0"></button>
+  <button type="button" class="n-dot" aria-label="知" aria-controls="s1"></button>
+  <button type="button" class="n-dot" aria-label="行" aria-controls="s2"></button>
+  <button type="button" class="n-dot" aria-label="始于知，成于行" aria-controls="s3"></button>
+  <button type="button" class="n-dot" aria-label="前往博客入口" aria-controls="gate"></button>
+</nav>
+<div id="scroll-hint">向下探索 ↓</div>
 
 <section class="section" id="s0">
   <div class="copy">
     <h1 class="reveal reveal-h1">INFINITY</h1>
-    <h2 class="reveal reveal-h2">INFINITY</h2>
-    <p class="reveal reveal-p">向下滚动 · 开始旅程</p>
+    <h2 class="reveal reveal-h2">格物致知，文以载道</h2>
+    <p class="reveal reveal-p">地球 · 月球 · 火星</p>
   </div>
 </section>
 <section class="section" id="s1">
@@ -220,12 +260,82 @@
 </section>
 <section id="s4" style="width:100%;height:40vh;position:relative;z-index:5;"></section>
 
-<div id="gate" style="position:relative;z-index:5;min-height:30vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(40px,10vh,100px) 24px;">
-  <a id="explore-btn" href="/blog/" style="display:inline-block;padding:14px 44px;border:1px solid rgba(170,200,240,0.28);border-radius:28px;color:rgba(215,230,255,0.82);font-family:'Gruppo','Noto Serif SC',serif;font-size:clamp(13px,1.6vw,16px);letter-spacing:0.28em;pointer-events:auto;cursor:pointer;text-decoration:none;background:rgba(255,255,255,0.015);backdrop-filter:blur(8px);transition:all 0.45s cubic-bezier(0.22,1,0.36,1);opacity:0;transform:translateY(18px);">EXPLORE</a>
+<div id="gate">
+  <a id="explore-btn" href="/blog/">进入博客 →</a>
+  <div id="cookie-banner"><button type="button" id="cookie-accept">进入并记住，下次跳过开场</button></div>
 </div>
 
 <script>
 (function () {
+  // 入口与章节导航独立于 WebGL，渲染不可用时仍可操作。
+  const dots = [...document.querySelectorAll('.n-dot')];
+  const blocks = dots.map(dot => document.getElementById(dot.getAttribute('aria-controls')));
+  const explore = document.getElementById('explore-btn');
+  const skip = document.getElementById('skip-link');
+  const hint = document.getElementById('scroll-hint');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let stops = [];
+  let active = -1;
+  let gateStart = 0;
+
+  function syncNavigation() {
+    const y = window.scrollY;
+    const next = stops.reduce((index, top, i) =>
+      i && y >= (top + stops[i - 1]) / 2 ? i : index, 0);
+    if (active !== next) {
+      active = next;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('on', i === active);
+        if (i === active) dot.setAttribute('aria-current', 'step');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+    hint.hidden = y > window.innerHeight * 0.24;
+    const atGate = y >= gateStart;
+    explore.classList.toggle('visible', atGate);
+    skip.hidden = atGate;
+  }
+
+  function measure() {
+    stops = blocks.map((block, i) => {
+      if (i === 0) return 0;
+      if (i === blocks.length - 1) return document.documentElement.scrollHeight - window.innerHeight;
+      return block.offsetTop + (block.offsetHeight - window.innerHeight) / 2;
+    });
+    gateStart = blocks[blocks.length - 1].offsetTop + explore.offsetTop + explore.offsetHeight - window.innerHeight;
+    syncNavigation();
+  }
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      window.scrollTo({ top: stops[i], behavior: reduced.matches ? 'instant' : 'smooth' });
+    });
+    dot.addEventListener('keydown', event => {
+      const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: dots.length - 1 }[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      const target = dots[Math.min(dots.length - 1, Math.max(0, to))];
+      target.focus({ preventScroll: true });
+      target.click();
+    });
+  });
+  window.addEventListener('scroll', syncNavigation, { passive:true });
+  window.addEventListener('resize', measure);
+  window.addEventListener('pageshow', measure);
+  const remember = document.getElementById('cookie-accept');
+  const key = 'infinity_intro_seen';
+  try {
+    const seen = localStorage.getItem(key) === '1';
+    if (seen) remember.textContent = '进入并恢复下次开场';
+    remember.addEventListener('click', () => {
+      try {
+        if (seen) localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+      } catch { /* 保存失败也不阻止进入。 */ }
+      location.href = '/blog/';
+    });
+  } catch { remember.hidden = true; }
+  measure();
+
   function revealCopies() {
     var copies = document.querySelectorAll('.section .copy');
     if (!copies.length) return;
@@ -240,11 +350,7 @@
     }, { root: null, rootMargin: '-8% 0px -20% 0px', threshold: 0.22 });
     copies.forEach(function (c) { io.observe(c); });
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', revealCopies);
-  } else {
-    revealCopies();
-  }
+  revealCopies();
 })();
 </script>
 
@@ -276,8 +382,6 @@ const STAR_BRIGHTNESS = QUALITY === 'high' ? 1.35 : QUALITY === 'medium' ? 1.55 
 const USE_POSTPROCESSING = QUALITY === 'high';
 const SITE_ROOT = window.location.pathname.indexOf('/blog/') === 0 ? '/blog/' : '/';
 const IMG_BASE = SITE_ROOT + 'images/cosmic';
-const OPT_BASE = SITE_ROOT + 'opt-images';
-const TEX_FALLBACKS = new Map();
 
 function getRenderPixelRatio() {
   return Math.min(window.devicePixelRatio || 1, DPR_LIMIT);
@@ -287,35 +391,7 @@ function scaledCount(count) {
   return Math.max(80, Math.round(count * STAR_DENSITY));
 }
 
-function textureURL(optimizedName, fallbackFile, forceOriginal) {
-  const fallback = IMG_BASE + '/' + fallbackFile;
-  const primary = forceOriginal || QUALITY === 'high'
-    ? fallback
-    : OPT_BASE + '/' + optimizedName + '-1280w.webp';
-  TEX_FALLBACKS.set(primary, fallback);
-  return primary;
-}
-
-const TEX_EARTH       = textureURL('earth-hd', 'earth-hd.jpg', true);
-const TEX_EARTH_NIGHT = textureURL('8k_earth_nightmap', '8k_earth_nightmap.jpg', false);
-const TEX_BUMP        = textureURL('earth-bump', 'earth-bump.jpg', true);
-const TEX_CLOUD       = textureURL('clouds-hd', 'clouds-hd.png', false);
-const TEX_MOON        = textureURL('moon', 'moon.jpg', true);
-const TEX_MARS        = textureURL('8k_mars', '8k_mars.jpg', false);
-const TEX_MILKYWAY    = textureURL('8k_stars_milky_way', '8k_stars_milky_way.jpg', false);
-
-const T = new THREE.TextureLoader();
-function loadTexture(url) {
-  const tex = T.load(url, undefined, undefined, () => {
-    const fallback = TEX_FALLBACKS.get(url);
-    if (!fallback || fallback === url) return;
-    T.load(fallback, loaded => {
-      tex.image = loaded.image;
-      tex.needsUpdate = true;
-    });
-  });
-  return tex;
-}
+const textures = new THREE.TextureLoader().setPath(IMG_BASE + '/');
 
 // ============================================================
 // Procedural textures (CORS-free, zero external deps)
@@ -481,10 +557,10 @@ const detailSegments = QUALITY === 'high' ? [48, 48] : QUALITY === 'medium' ? [4
 const backgroundSegments = QUALITY === 'high' ? [64, 32] : [48, 24];
 
 const earthGeo = new THREE.SphereGeometry(1, earthSegments[0], earthSegments[1]);
-const earthTex = loadTexture(TEX_EARTH);
+const earthTex = textures.load('earth-hd.jpg');
 earthTex.colorSpace = THREE.SRGBColorSpace;
 
-const bumpTex = loadTexture(TEX_BUMP);
+const bumpTex = textures.load('earth-bump.jpg');
 bumpTex.colorSpace = THREE.SRGBColorSpace;
 
 const earthMat = new THREE.MeshPhongMaterial({
@@ -499,7 +575,7 @@ earth.rotation.set(0, 0.35, 0);
 scene.add(earth);
 
 // Cloud layer — real cloud texture from 3d-world
-const cloudTex = loadTexture(TEX_CLOUD);
+const cloudTex = textures.load('clouds-hd.png');
 cloudTex.colorSpace = THREE.SRGBColorSpace;
 const cloudGeo = new THREE.SphereGeometry(1.01, cloudSegments[0], cloudSegments[1]);
 const cloudMat = new THREE.MeshPhongMaterial({
@@ -517,7 +593,7 @@ scene.add(clouds);
 const sunDir = new THREE.Vector3(5, 3, 8).normalize();
 
 // Night lights — glows on Earth's dark side
-const nightTex = loadTexture(TEX_EARTH_NIGHT);
+const nightTex = textures.load('8k_earth_nightmap.jpg');
 nightTex.colorSpace = THREE.SRGBColorSpace;
 const nightGeo = new THREE.SphereGeometry(1.004, earthSegments[0], earthSegments[1]);
 const nightUniforms = {
@@ -557,7 +633,7 @@ const nightLights = new THREE.Mesh(nightGeo, nightMat);
 scene.add(nightLights);
 
 // Milky Way background — huge sphere around the scene
-const mwTex = loadTexture(TEX_MILKYWAY);
+const mwTex = textures.load('8k_stars_milky_way.jpg');
 mwTex.colorSpace = THREE.SRGBColorSpace;
 const mwGeo = new THREE.SphereGeometry(150, backgroundSegments[0], backgroundSegments[1]);
 const mwMat = new THREE.MeshBasicMaterial({
@@ -618,7 +694,7 @@ scene.add(atmosphere);
 // ============================================================
 // Moon — real photo texture from 3d-world
 // ============================================================
-const moonTex = loadTexture(TEX_MOON);
+const moonTex = textures.load('moon.jpg');
 moonTex.colorSpace = THREE.SRGBColorSpace;
 const moonGeo = new THREE.SphereGeometry(0.27, detailSegments[0], detailSegments[1]);
 const moonMat = new THREE.MeshPhongMaterial({
@@ -634,7 +710,7 @@ scene.add(moon);
 // ============================================================
 // Mars — real 8K NASA texture
 // ============================================================
-const marsTex = loadTexture(TEX_MARS);
+const marsTex = textures.load('8k_mars.jpg');
 marsTex.colorSpace = THREE.SRGBColorSpace;
 const marsGeo = new THREE.SphereGeometry(0.53, detailSegments[0], detailSegments[1]);
 const marsMat = new THREE.MeshPhongMaterial({
@@ -693,11 +769,6 @@ if (USE_POSTPROCESSING) {
 // Scroll → Camera path
 // ============================================================
 const sections = document.querySelectorAll('.section');
-const gate = document.getElementById('gate');
-const allBlocks = [...sections, gate].filter(Boolean);
-const scrollHint = document.getElementById('scroll-hint');
-
-let totalH = allBlocks.reduce((s, b) => s + b.offsetHeight, 0);
 // 动画进度只在 cosmic-intro 区段计算 — gate 入场前 p 已达 1.0,
 // 拉远全景能被完整看到
 let cosmicH = [...sections].reduce((s, b) => s + b.offsetHeight, 0);
@@ -705,64 +776,16 @@ let cosmicH = [...sections].reduce((s, b) => s + b.offsetHeight, 0);
 let targetP = 0, currentP = 0;
 let mouseX = 0, mouseY = 0;
 
-window.addEventListener('scroll', () => {
-  const vh = window.innerHeight;
-  const animMaxScroll = Math.max(cosmicH - vh, 1);
+function syncScroll() {
+  const animMaxScroll = Math.max(cosmicH - window.innerHeight, 1);
   targetP = Math.min(Math.max(window.scrollY / animMaxScroll, 0), 1);
-
-  // EXPLORE button visibility (at 85%+ progress)
-  const exploreBtn = document.getElementById('explore-btn');
-  if (exploreBtn) exploreBtn.classList.toggle('visible', targetP > 0.85);
-
-  // Scroll hint hides after 4%
-  scrollHint.style.opacity = targetP > 0.04 ? '0' : '1';
-
-  // Skip link fades out after 60%
-  const skipLink = document.getElementById('skip-link');
-  if (skipLink) skipLink.style.opacity = targetP > 0.6 ? '0' : '1';
-
-  updateNav(targetP);
-}, { passive: true });
+}
+window.addEventListener('scroll', syncScroll, { passive: true });
 
 document.addEventListener('mousemove', e => {
   mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
   mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
 });
-
-const navDots = document.querySelectorAll('.n-dot');
-function updateNav(p) {
-  const n = navDots.length;
-  const active = Math.min(Math.floor(p * n), n - 1);
-  navDots.forEach((d, i) => d.classList.toggle('on', i === active));
-}
-navDots.forEach(d => d.addEventListener('click', () => {
-  const idx = parseInt(d.dataset.idx);
-  window.scrollTo({ top: (idx / (navDots.length - 1)) * cosmicH, behavior: 'smooth' });
-}));
-
-// Cookie-based memory
-(function() {
-  var STORAGE_KEY = 'infinity_intro_seen';
-  var banner = document.getElementById('cookie-banner');
-  var acceptBtn = document.getElementById('cookie-accept');
-
-  var bannerShown = false;
-  window.addEventListener('scroll', function() {
-    if (bannerShown || !banner) return;
-    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll > 0 && window.scrollY / maxScroll > 0.5) {
-      bannerShown = true;
-      banner.style.display = 'block';
-    }
-  }, { passive: true });
-
-  if (acceptBtn) {
-    acceptBtn.addEventListener('click', function() {
-      localStorage.setItem(STORAGE_KEY, '1');
-      window.location.href = '/blog/';
-    });
-  }
-})();
 
 // ============================================================
 // Camera — GSAP scrub-inspired: keyframes + single smoothstep + render-lerp
@@ -963,9 +986,7 @@ function animate() {
 
 // 初始同步:刷新到中间时,直接对齐到当前 scroll 对应的 keyframe,避免相机从 p=0 慢慢飞过去
 (function syncInitial() {
-  const vh = window.innerHeight;
-  const animMaxScroll = Math.max(cosmicH - vh, 1);
-  targetP = Math.min(Math.max(window.scrollY / animMaxScroll, 0), 1);
+  syncScroll();
   currentP = targetP;
   const s = getKeyframeState(currentP);
   camTarget = s.targetPos;
@@ -1001,9 +1022,8 @@ window.addEventListener('resize', () => {
     composer.setPixelRatio(getRenderPixelRatio());
     composer.setSize(w, h);
   }
-  // 重算高度，确保 resize 后动画进度和导航点击位置准确
-  totalH = allBlocks.reduce((s, b) => s + b.offsetHeight, 0);
   cosmicH = [...sections].reduce((s, b) => s + b.offsetHeight, 0);
+  syncScroll();
 });
 </script>
 

@@ -6,6 +6,9 @@
 (function () {
   'use strict';
 
+  if (window.__infinityWeatherBound) return;
+  window.__infinityWeatherBound = true;
+
   async function main() {
     // 0. 加载配置
     var config = getConfig();
@@ -61,17 +64,9 @@
     };
   }
 
-  // 支持 pjax 后重新初始化
-  document.addEventListener('pjax:complete', function () {
-    if (window.WeatherCard) {
-      window.WeatherCard.rerender();
-    }
+  // 每个文档只请求一次。切页时沿用天气卡片缓存，进行中的请求会渲染到最新页面。
+  main();
+  document.addEventListener('astro:after-swap', function () {
+    if (window.WeatherCard) window.WeatherCard.rerender();
   });
-
-  // DOM ready 后启动
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', main);
-  } else {
-    main();
-  }
 })();
