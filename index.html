@@ -6,10 +6,10 @@
 <title>INFINITY</title>
 <!-- Fonts（2026-08 修复：Google Fonts 在中国大陆被阻断，改用 jsDelivr fontsource） -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link href="https://cdn.jsdelivr.net/npm/@fontsource/gruppo@5.3.0/index.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/400.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/700.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/gruppo@5.3.0/index.css" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/400.css" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-sc@5.3.0/700.css" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
@@ -22,6 +22,10 @@
     position: fixed; top:0; left:0;
     width:100vw; height:100vh;
     z-index:0;
+  }
+  .webgl-recovering #bg-canvas {
+    background: #071729 url('/blog/images/universe.jpg') center / cover;
+    opacity: .55;
   }
   /* 文案在暗角层之上，避免被 vignette 压暗、发灰 */
   .section {
@@ -117,7 +121,7 @@
   }
   #skip-link {
     position:fixed; right:16px; top:max(12px,env(safe-area-inset-top)); z-index:10;
-    padding:0 16px; font-size:13px; letter-spacing:0.09em;
+    padding:0 16px; font-size:14px; letter-spacing:0.09em;
   }
   #skip-link[hidden], #scroll-hint[hidden] { display:none; }
   #explore-btn {
@@ -155,7 +159,7 @@
     content:''; position:absolute; top:75%; height:50%; width:1px; background:rgba(217,230,255,.22);
   }
   .n-dot.on::before, .n-dot:hover::before {
-    background:#e2f1ff; box-shadow:0 0 12px #66a8ff; transform:scale(1.5);
+    background:#ffe0ab; box-shadow:0 0 12px #edb970; transform:scale(1.5);
   }
   @media (max-height:360px) {
     #skip-link { right:56px; }
@@ -218,7 +222,7 @@ try {
   </div>
 </noscript>
 
-<canvas id="bg-canvas"></canvas>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
 <div id="vignette"></div>
 <a id="skip-link" href="/blog/">跳过开场 →</a>
 
@@ -368,7 +372,8 @@ import * as THREE from 'three';
 // ============================================================
 // Textures — local high-quality (from 3d-world reference)
 // ============================================================
-const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const PREFERS_REDUCED_MOTION = motion.matches;
 const CPU_CORES = navigator.hardwareConcurrency || 4;
 const DEVICE_MEMORY = navigator.deviceMemory || 8;
 const IS_SMALL_VIEWPORT = window.innerWidth < 760;
@@ -391,7 +396,8 @@ function scaledCount(count) {
   return Math.max(80, Math.round(count * STAR_DENSITY));
 }
 
-const textures = new THREE.TextureLoader().setPath(IMG_BASE + '/');
+// 静态模式只在视口、滚动位置或纹理变化后重绘一次。
+let frame = 0, gpuLost = false;
 
 // ============================================================
 // Procedural textures (CORS-free, zero external deps)
@@ -422,15 +428,30 @@ function makeSunGlowTex() {
 const canvas = document.getElementById('bg-canvas');
 canvas.addEventListener('webglcontextlost', event => {
   event.preventDefault();
+  gpuLost = true;
+  cancelAnimationFrame(frame);
+  frame = 0;
   document.body.classList.add('webgl-recovering');
-  setTimeout(() => window.location.reload(), 600);
-}, false);
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: QUALITY !== 'low',
-  alpha: true,
-  powerPreference: 'high-performance'
 });
+canvas.addEventListener('webglcontextrestored', () => {
+  gpuLost = false;
+  document.body.classList.remove('webgl-recovering');
+  window.dispatchEvent(new Event('resize'));
+});
+const context = canvas.getContext('webgl2', {
+  antialias: QUALITY !== 'low', alpha: true, powerPreference: 'high-performance',
+});
+if (!context) document.body.classList.add('webgl-recovering');
+else startScene(context);
+
+function startScene(context) {
+function invalidate() {
+  if (!frame && !document.hidden && !gpuLost) frame = requestAnimationFrame(animate);
+}
+const manager = new THREE.LoadingManager();
+manager.onProgress = manager.onError = invalidate;
+const textures = new THREE.TextureLoader(manager).setPath(IMG_BASE + '/');
+const renderer = new THREE.WebGLRenderer({ canvas, context });
 renderer.setPixelRatio(getRenderPixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -710,11 +731,16 @@ scene.add(moon);
 // ============================================================
 // Mars — real 8K NASA texture
 // ============================================================
-const marsTex = textures.load('8k_mars.jpg');
-marsTex.colorSpace = THREE.SRGBColorSpace;
+// 火星在后半段出现。第一次向下浏览时预取，跳过开场不下载大纹理。
+function prepareMars() {
+  if (marsMat.map) return;
+  marsMat.map = textures.load('8k_mars.jpg');
+  marsMat.map.colorSpace = THREE.SRGBColorSpace;
+  marsMat.needsUpdate = true;
+}
 const marsGeo = new THREE.SphereGeometry(0.53, detailSegments[0], detailSegments[1]);
 const marsMat = new THREE.MeshPhongMaterial({
-  map: marsTex,
+  color: 0xffffff,
   shininess: 3,
   specular: new THREE.Color(0x111111),
 });
@@ -779,6 +805,8 @@ let mouseX = 0, mouseY = 0;
 function syncScroll() {
   const animMaxScroll = Math.max(cosmicH - window.innerHeight, 1);
   targetP = Math.min(Math.max(window.scrollY / animMaxScroll, 0), 1);
+  if (targetP > .15) prepareMars();
+  invalidate();
 }
 window.addEventListener('scroll', syncScroll, { passive: true });
 
@@ -910,7 +938,15 @@ function updateCamera(p) {
 // Render loop
 // ============================================================
 function animate() {
-  requestAnimationFrame(animate);
+  frame = 0;
+  if (document.hidden || gpuLost) return;
+  if (motion.matches) {
+    alignCamera();
+    for (const layer of [...starLayers, brightStars]) layer.position.set(0, 0, 0);
+    renderer.render(scene, camera);
+    return;
+  }
+  invalidate();
 
   // dt 归一化 — 不依赖 fps,无论 60 还是 200 fps 速率恒定
   const now = performance.now();
@@ -965,11 +1001,11 @@ function animate() {
   camera.lookAt(smoothLook);
 
   // Rotations
-  earth.rotation.y += 0.001;
-  clouds.rotation.y += 0.0007;
-  nightLights.rotation.y += 0.001;
-  moon.rotation.y += 0.0004;
-  mars.rotation.y += 0.0006;
+  earth.rotation.y += dtSec * .06;
+  clouds.rotation.y += dtSec * .042;
+  nightLights.rotation.y += dtSec * .06;
+  moon.rotation.y += dtSec * .024;
+  mars.rotation.y += dtSec * .036;
 
   // Star parallax — 减轻幅度,避免「景在晃」
   const mx = mouseX * 0.22;
@@ -985,8 +1021,7 @@ function animate() {
 }
 
 // 初始同步:刷新到中间时,直接对齐到当前 scroll 对应的 keyframe,避免相机从 p=0 慢慢飞过去
-(function syncInitial() {
-  syncScroll();
+function alignCamera() {
   currentP = targetP;
   const s = getKeyframeState(currentP);
   camTarget = s.targetPos;
@@ -1005,9 +1040,18 @@ function animate() {
   smoothLook.set(lookTarget[0], lookTarget[1], lookTarget[2]);
   camera.lookAt(smoothLook);
   updateCamera(currentP);
-})();
+}
 
-animate();
+motion.addEventListener('change', invalidate);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  } else syncScroll();
+});
+window.addEventListener('pageshow', syncScroll);
+syncScroll();
+alignCamera();
 
 // ============================================================
 // Responsive
@@ -1025,6 +1069,7 @@ window.addEventListener('resize', () => {
   cosmicH = [...sections].reduce((s, b) => s + b.offsetHeight, 0);
   syncScroll();
 });
+}
 </script>
 
 </body>
