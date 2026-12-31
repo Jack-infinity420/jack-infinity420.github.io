@@ -27,6 +27,8 @@ button.primary { background: var(--accent); color: white; font-weight: 600 }
 button.primary:hover { background: #1b4151 }
 button.outline { background: white; border-color: #cfd7db; color: var(--accent) }
 button.outline:hover { background: #edf3f5 }
+button.danger { background: #a63a2b; color: white; font-weight: 600 }
+button.danger:hover { background: #8b2f22; color: white }
 .icons { position: absolute }
 button svg, .brand svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .brand { display: flex; align-items: center; gap: 12px; font: bold 17px var(--serif); letter-spacing: .15em }
@@ -77,10 +79,20 @@ aside h2 { color: var(--muted); font-size: 13px; padding: 28px 8px 10px }
 #total { font-weight: 400; margin-left: 4px }
 #refresh { float: right; color: var(--accent); font-size: 12px; margin-top: -4px; padding: 4px 6px }
 nav { flex: 1; overflow-y: auto; min-height: 0; color: var(--muted); font-size: 13px; padding: 4px 0 }
-nav button { display: block; width: 100%; text-align: left; padding: 12px; margin-bottom: 4px }
-nav button[aria-current=true] { background: #dfeaed }
+.draft-item { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; border-radius: 8px; }
+.draft-item:hover { background: #ecefeb }
+.draft-item.current, .draft-item.current:hover { background: #dfeaed }
+nav .draft-open { flex: 1; min-width: 0; width: auto; display: block; text-align: left; padding: 12px 4px 12px 12px; margin-bottom: 0; background: transparent }
+nav .draft-open:hover { background: transparent; color: var(--ink) }
+nav .draft-delete {
+  flex: none; width: 36px; height: 36px; margin-right: 6px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); border-radius: 8px;
+}
+nav .draft-delete svg { width: 17px; height: 17px }
+nav .draft-delete:hover { background: #f2ded8; color: #8b3824 }
 nav strong, footer strong { display: block; color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 550 }
-nav small { font-size: 12px; margin-top: 4px }
+nav small { font-size: 12px; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); gap: 8px; padding: 16px 0; color: var(--muted); font-size: 13px }
 #desk { isolation: isolate; flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column }
 header { position: sticky; top: 0; z-index: 0; background: white; flex: none; display: flex; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--line); align-items: center }
@@ -92,6 +104,7 @@ header { position: sticky; top: 0; z-index: 0; background: white; flex: none; di
 #job[data-state="deployed"] { background: #edf5ed; color: #265442 }
 #job[data-state="failed"] { background: #fff0ea; color: #8b3824 }
 #articleLink { color: inherit; margin-left: 6px; text-underline-offset: 3px }
+#retryDelete { margin-left: 10px; padding: 4px 10px; font-size: 13px; background: #ffffffb3; border-color: currentColor }
 .back { display: inline-block; margin: 18px 0; font-size: 13px; color: var(--accent); text-decoration: none }
 #gate .back { margin-bottom: 0 }
 .back:hover { text-decoration: underline }
@@ -131,7 +144,9 @@ dialog { padding: 28px; width: min(92vw, 460px); border: 0; border-radius: 14px;
 dialog::backdrop { background: #0e233744 }
 dialog h2 { font-size: 21px }
 dialog p { font-size: 14px; margin: 16px 0; color: var(--muted); overflow-wrap: anywhere }
-#subject { font-weight: 600; font-size: 17px; color: var(--ink) }
+#subject, #deleteSubject { font-weight: 600; font-size: 17px; color: var(--ink) }
+#deletePassword { letter-spacing: .2em }
+#deleteError { color: #9c4838; font-size: 14px }
 dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
 #done { display: flex; margin: 22px 0 0 auto; padding-inline: 24px }
 #historyDialog { width: min(92vw, 720px) }
@@ -197,6 +212,7 @@ dialog footer { justify-content: flex-end; border: 0; padding-bottom: 0 }
 @media (hover: none) and (pointer: coarse) {
   #format button { min-width: 36px; min-height: 40px; }
   header button, #toggle { min-height: 40px; }
+  nav .draft-delete { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }

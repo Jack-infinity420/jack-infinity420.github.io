@@ -20,7 +20,11 @@
     <symbol viewBox="0 0 24 24" id="leave"><path d="M11 4H4V20H11M9 12H21M16 7L21 12L16 17"/></symbol>
     <symbol viewBox="0 0 24 24" id="chain"><path d="M10 8L13 5A4.25 4.25 0 0 1 19 11L16 14M8 10L5 13A4.25 4.25 0 0 0 11 19L14 16M8 16L16 8"/></symbol>
     <symbol viewBox="0 0 24 24" id="list"><path d="M8 6H21M8 12H21M8 18H21M3 6H4M3 12H4M3 18H4"/></symbol>
+    <symbol viewBox="0 0 24 24" id="trash"><path d="M4 7H20M9 7V4H15V7M6.5 7L7.5 20H16.5L17.5 7M10 11V16M14 11V16"/></symbol>
   </svg>
+  <template id="trashButton">
+    <button type="button" class="draft-delete"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+  </template>
   <main id="gate">
     <div class="cover">
       <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 480 600" preserveAspectRatio="xMidYMid slice">
@@ -180,6 +184,7 @@
       <div id="notice" role="alert" hidden><span></span><button id="fork" hidden>另存为新稿</button><button id="dismiss" aria-label="关闭提示">×</button></div>
       <div id="job" role="status" hidden>
         <span id="progress"></span>
+        <button id="retryDelete" type="button" hidden>重试删除</button>
         <a id="articleLink" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>
       <div class="paper">
@@ -232,6 +237,21 @@
       <p id="subject"></p>
       <p>确认后将先保存这版文稿，再自动构建博客、推送到 GitHub 部署仓库，由 EdgeOne 更新公开网站。仅保存草稿不会发布。</p>
       <footer><button id="cancel">取消</button><button id="confirmWrite" class="primary">确认发布</button></footer>
+    </dialog>
+    <dialog id="deleteDialog" aria-labelledby="deleteHeading" aria-describedby="deleteHint">
+      <form id="deleteForm" novalidate>
+        <h2 id="deleteHeading">删除文稿？</h2>
+        <p id="deleteSubject"></p>
+        <p id="deleteHint"></p>
+        <div id="deletePasswordGroup" hidden>
+          <label>删除密码<input id="deletePassword" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" placeholder="6 位数字"></label>
+        </div>
+        <p id="deleteError" role="alert" hidden></p>
+        <footer>
+          <button id="cancelDelete" type="button">取消</button>
+          <button id="confirmDelete" type="submit" class="danger">确认删除</button>
+        </footer>
+      </form>
     </dialog>
   </main>
 </body>

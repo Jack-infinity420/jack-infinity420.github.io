@@ -130,7 +130,7 @@ var writerApi = (() => {
     const route = url.pathname.slice(prefix.length);
     const method = request.method;
     const worker = ["pull", "report", "pull-image"].includes(route);
-    const isPost = worker || ["login", "logout", "write", "upload", "image"].includes(route) || route === "drafts" && method === "POST";
+    const isPost = worker || ["login", "logout", "write", "delete", "upload", "image"].includes(route) || route === "drafts" && method === "POST";
     check(method === (isPost ? "POST" : "GET"), "\u8BF7\u6C42\u65B9\u6CD5\u4E0D\u652F\u6301\u3002", 405);
     if (!worker) {
       check(!h.get("sec-fetch-site") || h.get("sec-fetch-site") === "same-origin", "\u8BF7\u6C42\u6765\u6E90\u65E0\u6548\u3002", 403);
@@ -152,7 +152,7 @@ var writerApi = (() => {
     }
     const arg = await identity(request, route, body);
     const isId = (id) => typeof id === "string" && idPattern.test(id);
-    if (["salt", "login", "session", "logout", "pull"].includes(route)) {
+    if (["salt", "delete-salt", "login", "session", "logout", "pull"].includes(route)) {
       arg.op = route;
     } else if (route === "upload") {
       check(validImageData(body.data), "\u56FE\u7247\u683C\u5F0F\u6216\u5927\u5C0F\u4E0D\u7B26\u5408\u8981\u6C42\u3002");
@@ -174,12 +174,19 @@ var writerApi = (() => {
       arg.data = { status: body.status, message: String(body.message || "").slice(0, 180), slug: body.slug ?? null };
     } else if (route === "drafts" && !isPost) {
       arg.op = "list";
-    } else if (route === "drafts" || route === "write") {
+    } else if (["drafts", "write", "delete"].includes(route)) {
       check(isId(body.id) || route === "drafts" && body.id === null, "\u65E0\u6548\u6587\u7A3F\u3002");
       check(Number.isSafeInteger(body.revision) && body.revision >= 0, "\u65E0\u6548\u7248\u672C\u3002");
       arg.id = body.id;
       arg.revision = body.revision;
-      arg.op = route === "drafts" ? "save" : "write";
+      arg.op = route === "drafts" ? "save" : route;
+      if (route === "delete") {
+        check(body.revision > 0, "\u65E0\u6548\u7248\u672C\u3002");
+        if (body.proof !== void 0) {
+          check(typeof body.proof === "string" && /^[a-f0-9]{64}$/.test(body.proof), "\u5220\u9664\u5BC6\u7801\u683C\u5F0F\u65E0\u6548\u3002");
+          arg.proof = body.proof;
+        }
+      }
       if (arg.op === "save") arg.data = content(body);
     } else {
       const [kind, id, version, extra] = route.split("/");
@@ -198,9 +205,10 @@ var writerApi = (() => {
     const messages = {
       400: "\u6587\u7A3F\u6216\u53D1\u5E03\u4FE1\u606F\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u6838\u5BF9\u6807\u9898\u548C\u6B63\u6587\u3002",
       401: route === "login" ? "\u7528\u6237\u540D\u6216\u5BC6\u7801\u9519\u8BEF\u3002" : "\u8BF7\u91CD\u65B0\u767B\u5F55\uFF0C\u7EE7\u7EED\u5199\u4F5C\u3002",
+      403: route === "delete" && !arg.proof ? "\u6587\u7AE0\u5DF2\u53D1\u5E03\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u540E\u8F93\u5165\u5220\u9664\u5BC6\u7801\u3002" : "\u5220\u9664\u5BC6\u7801\u9519\u8BEF\uFF0C\u8BF7\u91CD\u65B0\u8F93\u5165\u3002",
       404: ["image", "pull-image"].includes(route) ? "\u56FE\u7247\u4E0D\u5B58\u5728\u6216\u4E0D\u53EF\u8BBF\u95EE\u3002" : "\u627E\u4E0D\u5230\u8FD9\u4EFD\u6587\u7A3F\u3001\u7248\u672C\u6216\u53D1\u5E03\u4EFB\u52A1\u3002",
-      409: result.reason === "pending" ? "\u4E0A\u4E00\u7248\u672C\u6B63\u5728\u53D1\u5E03\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002" : "\u6587\u7A3F\u5DF2\u6709\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u6216\u53E6\u5B58\u4E3A\u65B0\u7A3F\u3002",
-      429: "\u5C1D\u8BD5\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002"
+      409: result.reason === "pending" ? "\u6587\u7A3F\u6B63\u5728\u53D1\u5E03\u6216\u5220\u9664\uFF0C\u8BF7\u7A0D\u540E\u5237\u65B0\u5217\u8868\u3002" : route === "delete" ? "\u6587\u7A3F\u5DF2\u6709\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u540E\u91CD\u65B0\u786E\u8BA4\u3002" : "\u6587\u7A3F\u5DF2\u6709\u66F4\u65B0\uFF0C\u8BF7\u5237\u65B0\u5217\u8868\u6216\u53E6\u5B58\u4E3A\u65B0\u7A3F\u3002",
+      429: "\u5C1D\u8BD5\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u5728 10 \u5206\u949F\u540E\u91CD\u8BD5\u3002"
     };
     if (result.error !== void 0) {
       const status = result.error;
